@@ -33,7 +33,6 @@ client.on('guildMemberAdd', async (member) => {
   console.log('NEW MEMBER JOINED:', member.user.username);
 
   try {
-    // Load welcome background
     const backgroundPath = path.join(__dirname, 'welcome-bg.png');
     const backgroundBuffer = await fs.promises.readFile(backgroundPath);
     const bg = await loadImage(backgroundBuffer);
@@ -43,32 +42,10 @@ client.on('guildMemberAdd', async (member) => {
 
     ctx.drawImage(bg, 0, 0);
 
-    // Load member avatar as PNG
-    const avatarURL = member.user.displayAvatarURL({
-      extension: 'png',
-      forceStatic: true,
-      size: 256
-    });
-
-    const avatar = await loadImage(avatarURL);
-
-    // Draw circular avatar
-    const x = 155;
-    const y = bg.height - 170;
-    const r = 65;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(avatar, x - r, y - r, r * 2, r * 2);
-    ctx.restore();
-
-    // Draw member name background
+    // Draw member name
     ctx.fillStyle = '#080808';
     ctx.fillRect(245, bg.height - 215, 440, 90);
 
-    // Draw member name
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 36px Arial';
     ctx.textAlign = 'center';
@@ -80,7 +57,6 @@ client.on('guildMemberAdd', async (member) => {
       420
     );
 
-    // Create welcome image
     const imageBuffer = await canvas.encode('png');
 
     const attachment = new AttachmentBuilder(
@@ -88,7 +64,6 @@ client.on('guildMemberAdd', async (member) => {
       { name: 'welcome.png' }
     );
 
-    // Find welcome channel
     const channelId = process.env.WELCOME_CHANNEL_ID;
 
     if (!channelId) {
@@ -98,10 +73,9 @@ client.on('guildMemberAdd', async (member) => {
     const channel = await client.channels.fetch(channelId);
 
     if (!channel || !channel.isTextBased() || !channel.send) {
-      throw new Error('Welcome channel not found or cannot send messages');
+      throw new Error('Welcome channel not found');
     }
 
-    // Send welcome message
     await channel.send({
       content: `Welcome ${member}! 🖤`,
       files: [attachment]
