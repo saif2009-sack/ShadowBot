@@ -43,9 +43,10 @@ client.on('guildMemberAdd', async (member) => {
 
     ctx.drawImage(bg, 0, 0);
 
-    // Load member avatar
+    // Load member avatar as PNG
     const avatarURL = member.user.displayAvatarURL({
       extension: 'png',
+      forceStatic: true,
       size: 256
     });
 
@@ -91,7 +92,7 @@ client.on('guildMemberAdd', async (member) => {
     const channelId = process.env.WELCOME_CHANNEL_ID;
 
     if (!channelId) {
-      throw new Error('WELCOME_CHANNEL_ID is missing from .env');
+      throw new Error('WELCOME_CHANNEL_ID is missing');
     }
 
     const channel = await client.channels.fetch(channelId);
@@ -114,7 +115,7 @@ client.on('guildMemberAdd', async (member) => {
 });
 
 if (!process.env.DISCORD_TOKEN) {
-  console.error('DISCORD_TOKEN is missing from .env');
+  console.error('DISCORD_TOKEN is missing');
   process.exit(1);
 }
 
